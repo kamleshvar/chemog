@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block title %}{{ ch.title }} — chemog{% endblock %}
+{% block description %}{{ ch.tagline }} Read chapter {{ ch.number }} of chemog, Class XII chemistry.{% endblock %}
+{% block bodyattrs %} style="--accent: {{ ch.accent }}" data-chapter="{{ ch.slug }}"{% endblock %}
+{% block head %}<meta name="theme-color" content="{{ ch.accent }}">{% endblock %}
+
+{% block chrome %}
+<div class="read-progress" aria-hidden="true"><i id="read-progress"></i></div>
+{% set active = 'chapter' %}
+{% include "partials/header.html" %}
+{% endblock %}
+
+{% block content %}
+<article class="chapter">
+  <header class="ch-hero">
+    <div class="wrap ch-hero-grid">
+      <div class="ch-hero-copy">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/#book">The book</a><span>/</span><span>Chapter {{ '%02d'|format(ch.number) }}</span></nav>
+        <p class="ch-kicker">{{ ch.unit_label }} · {{ ch.marks }} marks</p>
+        <h1 class="ch-title"><span class="ch-no">{{ '%02d'|format(ch.number) }}</span><span>{{ ch.title }}</span></h1>
+        <p class="ch-tag">{{ ch.tagline }}</p>
+        <ul class="ch-meta">
+          <li>{{ ch.minutes }} min read</li>
+          <li>{{ ch.stats.sections }} sections</li>
+          <li>{{ ch.stats.figures }} figures</li>
+          <li>{{ ch.stats.examples }} worked examples</li>
+          <li>{{ ch.bank_count }} practice questions</li>
+        </ul>
+        <div class="ch-actions">
+          <a class="btn btn-paper" href="{{ ch.pdf }}">Download chapter PDF</a>
+          <a class="btn btn-outline-light" href="/practice?chapter={{ ch.slug }}">Practise this chapter</a>
+        </div>
+      </div>
+      <div class="ch-art" aria-hidden="true">{{ ch.emblem|safe }}</div>
+    </div>
+  </header>
+
+  <div class="wrap reader-grid">
+    <aside class="toc" aria-label="Chapter contents">
+      <div class="toc-sticky">
+        <p class="toc-h">In this chapter</p>
+        <ol class="toc-list">
+          {% for sec in ch.sections %}<li><a href="#{{ sec.id }}" data-toc-link><span>{{ sec.kicker }}</span>{{ sec.title }}</a></li>{% endfor %}
+          <li><a href="#recap" data-toc-link><span>Recap</span>One-minute revision</a></li>
+          <li><a href="#practice" data-toc-link><span>Practice</span>Question bank &amp; PDFs</a></li>
+        </ol>
+        <div class="toc-foot">
+          <p class="toc-progress-label"><span id="chapter-pct">0%</span> read</p>
+          <div class="toc-progress" aria-hidden="true"><i id="toc-progress"></i></div>
+          <p class="toc-hint">Progress is saved in this browser only.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="chapter-main">
+      <details class="toc-mobile">
+        <summary>Contents of this chapter</summary>
+        <ol class="toc-list">
+          {% for sec in ch.sections %}<li><a href="#{{ sec.id }}"><span>{{ sec.kicker }}</span>{{ sec.title }}</a></li>{% endfor %}
+          <li><a href="#recap"><span>Recap</span>One-minute revision</a></li>
+          <li><a href="#practice"><span>Practice</span>Question bank &amp; PDFs</a></li>
+        </ol>
+      </details>
+
+      <div class="sheet chapter-sheet">
+        <div class="hook">
+          {% for h in ch.hook %}<p class="hook-p">{{ h|math }}</p>{% endfor %}
+        </div>
+        <aside class="objectives">
+          <p class="obj-h">By the end of this chapter you can</p>
+          <ul>{% for o in ch.objectives %}<li>{{ o|math }}</li>{% endfor %}</ul>
+        </aside>
+
+        {% for sec in ch.sections %}
+        <section class="sec" id="{{ sec.id }}">
+          <header class="sec-heading"><span class="sec-kicker">{{ sec.kicker }}</span><h2>{{ sec.title }}</h2></header>
+          {{ macros.render_blocks(sec.blocks) }}
+        </section>
+        {% endfor %}
+
+        <section class="sec recap" id="recap">
+          <header class="sec-heading"><span class="sec-kicker">Recap</span><h2>One-minute revision</h2></header>
+          <div class="recap-grid">
+            {% for r in ch.recap %}<div class="recap-item"><p class="recap-term">{{ r.term|math }}</p><p>{{ r.text|math }}</p></div>{% endfor %}
+          </div>
+        </section>
+
+        {% if ch.check_blocks %}
+        <section class="sec answers" id="answers">
+          <header class="sec-heading"><span class="sec-kicker">Answers</span><h2>Check yourself</h2></header>
+          <ol class="answer-list">
+            {% for b in ch.check_blocks %}<li><p class="ans-q">Check {{ b.num }} — <b>({{ 'abcd'[b.ans] }})</b></p><p>{{ b.why|math }}</p></li>{% endfor %}
+          </ol>
+        </section>
+        {% endif %}
+
+        <section class="chapter-cta" id="practice">
+          <div>
+            <p class="check-tag">Now try it</p>
+            <h2>Practice, then take the chapter with you.</h2>
+            <p>{{ ch.bank_count }} questions from this chapter sit in the practice bank with every answer hidden until you ask for it. The PDF has the same pages — plus all those questions and answers — in the order you just read.</p>
+          </div>
+          <div class="chapter-cta-actions">
+            <a class="btn btn-accent" href="/practice?chapter={{ ch.slug }}">Practise {{ ch.bank_count }} questions</a>
+            <a class="btn btn-ghost" href="{{ ch.pdf }}">Download chapter PDF</a>
+            <a class="btn btn-ghost" href="{{ site.pdf_book }}">Download the full book</a>
+          </div>
+        </section>
+      </div>
+
+      <nav class="chapter-nav" aria-label="Chapter navigation">
+        {% if ch.prev %}
+          <a class="chap-nav prev" href="/chapters/{{ ch.prev.slug }}" style="--accent: {{ ch.prev.accent }}"><span>Previous chapter</span><b>{{ '%02d'|format(ch.prev.number) }} · {{ ch.prev.title }}</b></a>
+        {% else %}
+          <a class="chap-nav prev" href="/#book"><span>Back to</span><b>The book</b></a>
+        {% endif %}
+        {% if ch.next %}
+          <a class="chap-nav next" href="/chapters/{{ ch.next.slug }}" style="--accent: {{ ch.next.accent }}"><span>Next chapter</span><b>{{ '%02d'|format(ch.next.number) }} · {{ ch.next.title }}</b></a>
+        {% else %}
+          <a class="chap-nav next" href="/papers" style="--accent: #1f5fd0"><span>You finished the book</span><b>Sample papers</b></a>
+        {% endif %}
+      </nav>
+    </div>
+  </div>
+
+  <div class="reader-dock" aria-label="Reader settings">
+    <button type="button" class="dock-btn" id="font-dec" aria-label="Decrease text size">A−</button>
+    <button type="button" class="dock-btn" id="font-inc" aria-label="Increase text size">A+</button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn dock-theme" data-theme-set="paper">Paper</button>
+    <button type="button" class="dock-btn dock-theme" data-theme-set="sepia">Sepia</button>
+    <button type="button" class="dock-btn dock-theme" data-theme-set="night">Night</button>
+  </div>
+</article>
+{% endblock %}

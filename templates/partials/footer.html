@@ -1,0 +1,28 @@
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <p class="foot-logo">chemog<span>.</span></p>
+      <p class="foot-line">{{ site.footer.line }}</p>
+      <p class="foot-note">{{ site.footer.note }}</p>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <div>
+        <p class="foot-h">Read</p>
+        <a href="/#book">The book</a>
+        <a href="/chapters/solutions">Chapter 01 · Solutions</a>
+        <a href="/formula-sheet">Formula sheet</a>
+      </div>
+      <div>
+        <p class="foot-h">Practise</p>
+        <a href="/practice">Practice bank</a>
+        <a href="/papers">Sample papers</a>
+        <a href="{{ site.pdf_book }}">Full book PDF</a>
+      </div>
+    </nav>
+  </div>
+  <div class="wrap foot-base">
+    <p class="foot-credit">{{ site.footer.credit }}</p>
+    <p class="foot-dev">Developer: <a href="https://techorigin.online" target="_blank" rel="noopener noreferrer">kamleshvar · techorigin.online</a></p>
+    <p class="foot-copy">chemog · {{ site.year }}</p>
+  </div>
+</footer>

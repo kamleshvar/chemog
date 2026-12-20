@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Formula sheet — chemog{% endblock %}
+{% block description %}Every formula from chemog’s ten Class XII chemistry chapters on one page, grouped by chapter.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="hero-kicker">Formula sheet</p>
+    <h1 class="page-title">{{ stats.formulas }} formulas. <mark>One page, ten chapters.</mark></h1>
+    <p class="hero-lede">Every formula block from the book, pulled out in reading order. Each one links back to the section it came from — so when a symbol is unfamiliar, you know where to go.</p>
+  </div>
+</section>
+
+<section class="formulas-wrap">
+  <div class="wrap">
+    {% for group in sheet %}
+    <section class="formula-group" style="--accent: {{ group.accent }}">
+      <header class="formula-group-head">
+        <span class="formula-group-no">{{ '%02d'|format(group.number) }}</span>
+        <h2><a href="/chapters/{{ group.slug }}">{{ group.chapter }}</a></h2>
+        <span class="formula-group-count">{{ group.formulas|length }} formulas</span>
+      </header>
+      <div class="formula-grid">
+        {% for f in group.formulas %}
+        <div class="fcard">
+          <p class="fcard-ref"><a href="/chapters/{{ group.slug }}#{{ f.sec_id }}">{{ f.kicker }} · {{ f.sec }}</a></p>
+          <div class="formula-math" data-tex="{{ f.tex|e }}">{{ f.tex }}</div>
+          {% if f.note %}<p class="fcard-note">{{ f.note|math }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

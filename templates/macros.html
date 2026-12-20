@@ -1,0 +1,131 @@
+{% macro ficon(name) -%}
+{% if name == 'flask' %}
+<svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5h10M17 5v10L8 31a3 3 0 0 0 2.6 4.5h18.8A3 3 0 0 0 32 31L23 15V5"/><path d="M12 26h16"/><circle cx="19" cy="31" r="1.4" fill="currentColor" stroke="none"/><circle cx="23.5" cy="28.5" r="1" fill="currentColor" stroke="none"/></svg>
+{% elif name == 'steps' %}
+<svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 32h9v-8h9v-8h9V7"/><path d="M28 7h6v6"/><circle cx="11.5" cy="28" r="1.6" fill="currentColor" stroke="none"/></svg>
+{% elif name == 'check' %}
+<svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="7"/><path d="M13 20.5l5 5 9.5-11"/></svg>
+{% else %}
+<svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4h14l7 7v25H10z"/><path d="M24 4v7h7"/><path d="M15 21h11M15 26h11M15 31h7"/></svg>
+{% endif %}
+{%- endmacro %}
+
+
+{% macro check_static(b) %}
+<div class="blk check check-static">
+  <p class="check-tag">Check yourself {{ b.num }}</p>
+  <p class="check-q">{{ b.q|math }}</p>
+  <ol class="opts">{% for o in b.opts %}<li><span class="opt-letter">{{ 'abcd'[loop.index0] }}</span> <span>{{ o|math }}</span></li>{% endfor %}</ol>
+  <p class="check-static-ans"><b>Answer: ({{ 'abcd'[b.ans] }})</b> {{ b.why|math }}</p>
+</div>
+{% endmacro %}
+
+
+{% macro render_blocks(blocks, print_mode=false) %}
+{% for b in blocks %}
+  {% if b.t == 'p' %}
+    <p class="prose">{{ b.h|math }}</p>
+  {% elif b.t == 'lead' %}
+    <p class="prose lead">{{ b.h|math }}</p>
+  {% elif b.t == 'list' %}
+    <ul class="blk list">{% for it in b['items'] %}<li>{{ it|math }}</li>{% endfor %}</ul>
+  {% elif b.t == 'key' %}
+    <aside class="blk key">
+      <p class="blk-label">Remember this</p>
+      {% if b.title %}<p class="key-title">{{ b.title|math }}</p>{% endif %}
+      <div class="key-body">{{ b.h|math }}</div>
+    </aside>
+  {% elif b.t == 'tip' %}
+    <aside class="blk tip">
+      <p class="blk-label">{{ b.title or 'Exam tip' }}</p>
+      <div>{{ b.h|math }}</div>
+    </aside>
+  {% elif b.t == 'warn' %}
+    <aside class="blk warn">
+      <p class="blk-label">{{ b.title or 'Common slip' }}</p>
+      <div>{{ b.h|math }}</div>
+    </aside>
+  {% elif b.t == 'formula' %}
+    <div class="blk formula">
+      <span class="formula-tag">formula</span>
+      <div class="formula-math" data-tex="{{ b.tex|e }}">{{ b.tex }}</div>
+      {% if b.note %}<p class="formula-note">{{ b.note|math }}</p>{% endif %}
+    </div>
+  {% elif b.t == 'fig' %}
+    <figure class="blk fig">
+      <div class="fig-frame">{{ b.svg|safe }}</div>
+      <figcaption><span class="fig-num">Fig. {{ b.num }}</span> {{ b.cap|math }}</figcaption>
+    </figure>
+  {% elif b.t == 'table' %}
+    <figure class="blk table-wrap">
+      <div class="table-scroll"><table>
+        <thead><tr>{% for h in b.head %}<th>{{ h|math }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in b.rows %}<tr>{% for cell in row %}<td>{{ cell|math }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+      {% if b.cap %}<figcaption>{{ b.cap|math }}</figcaption>{% endif %}
+    </figure>
+  {% elif b.t == 'ex' %}
+    <div class="blk ex">
+      <div class="ex-head"><span class="ex-tag">Worked example {{ b.num }}</span><h3>{{ b.title|math }}</h3></div>
+      <div class="ex-q">{{ b.q|math }}</div>
+      <ol class="ex-steps">{% for s in b.steps %}<li><div class="ex-step-body">{{ s.get('h','')|math }}{% if s.get('tex') %}<div class="formula-math small" data-tex="{{ s.tex|e }}">{{ s.tex }}</div>{% endif %}</div></li>{% endfor %}</ol>
+      <div class="ex-ans"><span>Answer</span><div>{{ b.ans|math }}</div></div>
+    </div>
+  {% elif b.t == 'steps' %}
+    <ol class="blk mech">{% for s in b['items'] %}<li><div class="mech-body">{{ s.get('h','')|math }}{% if s.get('tex') %}<div class="formula-math small" data-tex="{{ s.tex|e }}">{{ s.tex }}</div>{% endif %}</div></li>{% endfor %}</ol>
+  {% elif b.t == 'check' %}
+    {% if print_mode %}
+      {{ check_static(b) }}
+    {% else %}
+    <div class="blk check" data-check data-answer="{{ b.ans }}">
+      <p class="check-tag">Check yourself {{ b.num }}</p>
+      <p class="check-q">{{ b.q|math }}</p>
+      <div class="check-opts" role="group" aria-label="Answer options">
+        {% for o in b.opts %}<button type="button" class="check-opt" data-i="{{ loop.index0 }}"><span class="opt-letter">{{ 'abcd'[loop.index0] }}</span><span class="opt-text">{{ o|math }}</span></button>{% endfor %}
+      </div>
+      <div class="check-feedback" hidden>
+        <p class="check-verdict"></p>
+        <p class="check-why">{{ b.why|math }}</p>
+        <button type="button" class="check-reset">Try again</button>
+      </div>
+      <noscript><p class="check-static-ans"><b>Answer: ({{ 'abcd'[b.ans] }})</b> {{ b.why|math }}</p></noscript>
+    </div>
+    {% endif %}
+  {% elif b.t == 'recall' %}
+    <div class="blk recall">
+      <p class="check-tag">Quick recall {{ b.num }}</p>
+      <p class="check-q">{{ b.q|math }}</p>
+      {% if print_mode %}
+        <p class="recall-ans"><b>Answer.</b> {{ b.a|math }}</p>
+      {% else %}
+        <button type="button" class="btn btn-ghost btn-sm reveal-btn" aria-expanded="false">Show answer</button>
+        <div class="recall-ans" hidden>{{ b.a|math }}</div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endfor %}
+{% endmacro %}
+
+
+{% macro q_body(q) %}
+{% if q.kind == 'mcq' %}
+  <div class="q-body"><p>{{ q.q|math }}</p><ol class="opts">{% for o in q.opts %}<li><span class="opt-letter">{{ 'abcd'[loop.index0] }}</span> <span>{{ o|math }}</span></li>{% endfor %}</ol></div>
+{% elif q.kind == 'ar' %}
+  <div class="q-body"><p class="ar-line"><b>A.</b> {{ q.assertion|math }}</p><p class="ar-line"><b>R.</b> {{ q.reason|math }}</p><ol class="opts">{% for o in q.opts %}<li><span class="opt-letter">{{ 'abcd'[loop.index0] }}</span> <span>{{ o|math }}</span></li>{% endfor %}</ol></div>
+{% elif q.kind == 'cb' %}
+  <div class="q-body"><p class="cb-title">{{ q.title|math }}</p><p>{{ q.intro|math }}</p><ol class="cb-parts">{% for p in q.parts %}<li><span>{{ p.q|math }}</span> <span class="cb-m">[{{ p.m }}]</span></li>{% endfor %}</ol></div>
+{% else %}
+  <div class="q-body"><p>{{ q.q|math }}</p></div>
+{% endif %}
+{% endmacro %}
+
+
+{% macro q_answer(q) %}
+{% if q.kind in ('mcq', 'ar') %}
+  <p><b>Answer: ({{ 'abcd'[q.ans] }})</b> {% if q.why %}{{ q.why|math }}{% endif %}</p>
+{% elif q.kind == 'cb' %}
+  <ol class="cb-ans">{% for p in q.parts %}<li><b>({{ loop.index }})</b> {{ p.a|math }}</li>{% endfor %}</ol>
+{% else %}
+  <p>{{ q.a|math }}</p>
+{% endif %}
+{% endmacro %}

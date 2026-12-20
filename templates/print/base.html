@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" data-theme="paper"{% block htmlattrs %}{% endblock %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}chemog{% endblock %}</title>
+  <link rel="stylesheet" href="{{ base }}static/katex/katex.min.css">
+  <link rel="stylesheet" href="{{ base }}static/css/chemog.css">
+  <link rel="stylesheet" href="{{ base }}static/css/print.css">
+</head>
+<body class="print-body {% block bodyclass %}{% endblock %}">
+  {% block content %}{% endblock %}
+  <script src="{{ base }}static/katex/katex.min.js"></script>
+  <script src="{{ base }}static/katex/mhchem.min.js"></script>
+  <script src="{{ base }}static/js/print.js"></script>
+</body>
+</html>

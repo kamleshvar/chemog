@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block title %}{{ site.title }}{% endblock %}
+
+{% block topline %}
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    {% for _ in range(2) %}{% for phrase in site.ticker %}<span>{{ phrase }}</span><i>✦</i>{% endfor %}{% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-kicker">{{ site.hero.kicker }}</p>
+      <h1 class="hero-title">
+        <span class="hero-t1">{{ site.hero.title_1 }}</span>
+        <span class="hero-t2"><mark>{{ site.hero.title_2 }}</mark></span>
+      </h1>
+      <p class="hero-lede">{{ site.hero.lede }}</p>
+      <div class="hero-cta">
+        <a class="btn btn-accent btn-lg" href="{{ site.hero.primary.href }}">{{ site.hero.primary.label }}</a>
+        <a class="btn btn-ghost btn-lg" href="{{ site.hero.secondary.href }}">{{ site.hero.secondary.label }}</a>
+      </div>
+      <p class="hero-note">{{ site.hero.note }}</p>
+      <dl class="hero-stats">
+        <div><dt>Chapters</dt><dd>{{ stats.chapters }}</dd></div>
+        <div><dt>Original figures</dt><dd>{{ stats.figures }}</dd></div>
+        <div><dt>Practice questions</dt><dd>{{ stats.questions }}</dd></div>
+        <div><dt>Sample papers</dt><dd>{{ stats.papers }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="art-blob"></div>
+      <div class="cover">
+        <div class="cover-spine"></div>
+        <div class="cover-top">
+          <span class="cover-kicker">{{ site.hero.cover.kicker }}</span>
+          <span class="cover-year">2026</span>
+        </div>
+        <p class="cover-title">chemog<span>.</span></p>
+        <div class="cover-rule"></div>
+        <p class="cover-sub">{{ site.hero.cover.sub }}</p>
+        <ol class="cover-list">
+          {% for ch in chapters %}<li><b>{{ '%02d'|format(ch.number) }}</b> {{ ch.title }}</li>{% endfor %}
+        </ol>
+        <div class="cover-foot">
+          <span>{{ site.hero.cover.foot }}</span>
+          <svg viewBox="0 0 60 28" width="60" height="28" aria-hidden="true">
+            <path d="M4 14h40" stroke="currentColor" stroke-width="2.4" fill="none"/>
+            <path d="M36 6l10 8-10 8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="float-card float-a">
+        <p class="float-kicker">{{ site.hero.float_card.kicker }}</p>
+        <p class="float-title">{{ site.hero.float_card.title }}</p>
+        <p class="float-meta">{{ site.hero.float_card.meta }}</p>
+        <p class="float-note">{{ site.hero.float_card.note }}</p>
+      </div>
+
+      <div class="float-tag float-b">{{ site.hero.float_tag }}</div>
+
+      <svg class="art-molecule" viewBox="0 0 160 140" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round">
+          <path d="M36 92 76 46l44 26-12 44H50z"/>
+          <path d="M76 46V14M50 116 22 132M120 72l28 10"/>
+        </g>
+        <circle cx="76" cy="14" r="9" fill="var(--hi)" stroke="currentColor" stroke-width="2.4"/>
+        <circle cx="22" cy="132" r="8" fill="var(--accent)" stroke="currentColor" stroke-width="2.4"/>
+        <circle cx="148" cy="82" r="7" fill="var(--sheet)" stroke="currentColor" stroke-width="2.4"/>
+        <circle cx="76" cy="46" r="6" fill="currentColor"/>
+        <circle cx="50" cy="116" r="6" fill="currentColor"/>
+        <circle cx="120" cy="72" r="6" fill="currentColor"/>
+        <circle cx="36" cy="92" r="6" fill="currentColor"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="section book" id="book">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2>The book</h2>
+      <p>Ten chapters in syllabus order, each written as a single sitting: the idea first, the figure next, the worked example after that, and a bank of questions waiting at the end.</p>
+    </header>
+    <ol class="chapter-grid">
+      {% for ch in chapters %}
+      <li>
+        <a class="chap-card" href="/chapters/{{ ch.slug }}" style="--accent: {{ ch.accent }}">
+          <span class="chap-no">{{ '%02d'|format(ch.number) }}</span>
+          <span class="chap-body">
+            <span class="chap-kicker">{{ ch.marks }} marks · {{ ch.unit_label }}</span>
+            <span class="chap-title">{{ ch.title }}</span>
+            <span class="chap-tag">{{ ch.tagline }}</span>
+            <span class="chap-meta">{{ ch.stats.sections }} sections · {{ ch.stats.figures }} figures · {{ ch.bank_count }} questions</span>
+          </span>
+          <span class="chap-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section features" id="features">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2>Built for reading, not cramming</h2>
+      <p>An ebook should do more than hold text. These are the four things that shape every chapter.</p>
+    </header>
+    <div class="tickets">
+      {% for f in site.features %}
+      <article class="ticket">
+        <div class="ticket-stub">{{ macros.ficon(f.icon) }}</div>
+        <div class="ticket-body">
+          <p class="ticket-kicker">{{ f.kicker }}</p>
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.text }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section lab" id="practise">
+  <div class="wrap">
+    <div class="lab-head">
+      <h2>{{ site.practice.title }}</h2>
+      <p>{{ site.practice.lede }}</p>
+    </div>
+    <div class="lab-grid">
+      {% for item in site.practice['items'] %}
+      {% if item.key == 'practice_count' %}{% set num = stats.questions %}{% elif item.key == 'paper_count' %}{% set num = stats.papers %}{% else %}{% set num = stats.formulas %}{% endif %}
+      <a class="lab-card" href="{{ item.href }}">
+        <p class="lab-num">{{ num }}<span>{{ item.unit }}</span></p>
+        <h3>{{ item.label }}</h3>
+        <p>{{ item.note }}</p>
+        <span class="lab-go">Open {{ item.label|lower }}
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-hidden="true">
+  <div class="band-track">
+    {% for _ in range(3) %}{% for word in site.band %}<span>{{ word }}</span><i>✳</i>{% endfor %}{% endfor %}
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap closing-in">
+    <h2>{{ site.closing.title }}</h2>
+    <p>{{ site.closing.lede }}</p>
+    <div class="closing-cta">
+      <a class="btn btn-accent btn-lg" href="{{ site.closing.cta.href }}">{{ site.closing.cta.label }}</a>
+      <a class="closing-link" href="/downloads/chemog-full-book.pdf">or download the full PDF</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

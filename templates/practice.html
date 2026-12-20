@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block title %}Practice bank — chemog{% endblock %}
+{% block description %}Every question from all ten chapters of chemog, filterable by chapter and type, with answers hidden until you ask.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="hero-kicker">Practice bank</p>
+    <h1 class="page-title">{{ stats.questions }} questions. <mark>Answers stay hidden until you ask.</mark></h1>
+    <p class="hero-lede">Every question from every chapter’s bank, in one place. Filter by chapter or type, try it with the answer covered, then reveal. The same questions feed the sample papers.</p>
+  </div>
+</section>
+
+<section class="practice-wrap">
+  <div class="wrap">
+    <div class="filters" role="search" aria-label="Filter questions">
+      <label class="field">
+        <span>Chapter</span>
+        <select id="f-chapter">
+          <option value="">All chapters</option>
+          {% for ch in chapters %}<option value="{{ ch.slug }}">{{ '%02d'|format(ch.number) }} · {{ ch.title }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Question type</span>
+        <select id="f-kind">
+          <option value="">All types</option>
+          <option value="mcq">Multiple choice</option>
+          <option value="ar">Assertion &amp; reason</option>
+          <option value="vsa">Very short answer</option>
+          <option value="sa">Short answer</option>
+          <option value="la">Long answer</option>
+          <option value="cb">Case-based</option>
+        </select>
+      </label>
+      <label class="field field-search">
+        <span>Search</span>
+        <input id="f-search" type="search" placeholder="boiling point, SN2, Nernst…" autocomplete="off">
+      </label>
+      <button type="button" class="btn btn-ghost btn-sm" id="reveal-all" aria-pressed="false">Reveal all answers</button>
+    </div>
+
+    <p class="result-line"><b id="q-shown">{{ bank.count }}</b> of {{ bank.count }} questions <button type="button" class="link-btn" id="clear-filters" hidden>Clear filters</button></p>
+
+    <ol class="qlist" id="qlist">
+      {% for q in bank.questions %}
+      <li class="qcard" data-chapter="{{ q.chapter }}" data-kind="{{ q.kind }}" style="--accent: {{ q.accent }}">
+        <div class="qcard-head">
+          <a class="chip chip-chap" href="/chapters/{{ q.chapter }}"><i>{{ '%02d'|format(q.chapter_number) }}</i>{{ q.chapter_title }}</a>
+          <span class="chip">{{ q.label }}</span>
+          <span class="chip chip-m">{{ q.marks }} {{ 'mark' if q.marks == 1 else 'marks' }}</span>
+        </div>
+        {{ macros.q_body(q) }}
+        <div class="qcard-foot">
+          <button type="button" class="btn btn-ghost btn-sm q-reveal" aria-expanded="false">Show answer</button>
+          <div class="q-answer" hidden>{{ macros.q_answer(q) }}</div>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+
+    <p class="empty" id="q-empty" hidden>No questions match those filters. Try another chapter, type or search term.</p>
+  </div>
+</section>
+{% endblock %}

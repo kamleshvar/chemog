@@ -1,0 +1,9 @@
+{% extends "print/base.html" %}
+{% block htmlattrs %} style="--accent: {{ ch.accent }}"{% endblock %}
+{% block title %}{{ ch.title }} — chemog{% endblock %}
+{% block bodyclass %}print-chapter{% endblock %}
+{% block content %}
+<div class="p-page" id="top">
+  {% include "print/_chapter_body.html" %}
+</div>
+{% endblock %}

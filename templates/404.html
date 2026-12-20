@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Page not found — chemog{% endblock %}
+{% block content %}
+<section class="notfound">
+  <div class="wrap notfound-in">
+    <div class="notfound-art" aria-hidden="true">
+      <svg viewBox="0 0 260 200" width="260" height="200">
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M95 30h70M110 30v62L46 160a14 14 0 0 0 12 21h144a14 14 0 0 0 12-21L150 92V30"/>
+          <path d="M72 142h116"/>
+        </g>
+        <circle cx="112" cy="164" r="6" fill="var(--accent)"/>
+        <circle cx="140" cy="152" r="4.5" fill="currentColor"/>
+        <circle cx="156" cy="166" r="3.5" fill="var(--hi)" stroke="currentColor" stroke-width="2"/>
+        <path d="M190 24l7 14 15 3-11 10 3 15-14-8-14 8 3-15-11-10 15-3z" fill="var(--hi)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="notfound-copy">
+      <p class="hero-kicker">Error 404</p>
+      <h1>This page <mark>sublimed.</mark></h1>
+      <p class="hero-lede">It went straight from solid to missing. The chapter, practice set or PDF you were looking for is not at this address.</p>
+      <div class="hero-cta">
+        <a class="btn btn-accent" href="/">Back to chemog</a>
+        <a class="btn btn-ghost" href="/#book">Browse the ten chapters</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

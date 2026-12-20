@@ -1,0 +1,56 @@
+{% import "macros.html" as macros %}
+<section class="p-chapter" style="--accent: {{ ch.accent }}">
+  <header class="p-ch-head">
+    <p class="p-kicker">{{ ch.unit_label }} · {{ ch.marks }} marks · chemog</p>
+    <h1><span class="p-num">{{ '%02d'|format(ch.number) }}</span>{{ ch.title }}</h1>
+    <p class="p-tagline">{{ ch.tagline }}</p>
+    <p class="p-meta">{{ ch.minutes }} min read · {{ ch.stats.sections }} sections · {{ ch.stats.figures }} figures · {{ ch.stats.examples }} worked examples · {{ ch.bank_count }} practice questions</p>
+  </header>
+
+  <div class="p-hook">
+    {% for h in ch.hook %}<p>{{ h|math }}</p>{% endfor %}
+  </div>
+
+  <aside class="p-objectives">
+    <p class="p-label">By the end of this chapter you can</p>
+    <ul>{% for o in ch.objectives %}<li>{{ o|math }}</li>{% endfor %}</ul>
+  </aside>
+
+  {% for sec in ch.sections %}
+  <section class="p-sec" id="p-{{ ch.slug }}-{{ sec.id }}">
+    <h2 class="p-sec-h"><span>{{ sec.kicker }}</span>{{ sec.title }}</h2>
+    {{ macros.render_blocks(sec.blocks, print_mode=true) }}
+  </section>
+  {% endfor %}
+
+  <section class="p-sec p-recap" id="p-{{ ch.slug }}-recap">
+    <h2 class="p-sec-h"><span>Recap</span>One-minute revision</h2>
+    <dl class="p-recap-list">
+      {% for r in ch.recap %}<div class="p-recap-item"><dt>{{ r.term|math }}</dt><dd>{{ r.text|math }}</dd></div>{% endfor %}
+    </dl>
+  </section>
+
+  <section class="p-sec p-practice" id="p-{{ ch.slug }}-practice">
+    <h2 class="p-sec-h"><span>Practice</span>Questions from this chapter</h2>
+    {% for kind, items in ch.bank.items() %}
+      {% if items %}
+      <h3 class="p-bank-h">{{ kinds[kind].label }} <em>{{ kinds[kind].marks }} {{ 'mark' if kinds[kind].marks == 1 else 'marks' }} each</em></h3>
+      {% for q in items %}
+      <div class="p-q">
+        <span class="p-q-no">{{ q.seq }}</span>
+        <div class="p-q-main">{{ macros.q_body(q) }}</div>
+      </div>
+      {% endfor %}
+      {% endif %}
+    {% endfor %}
+  </section>
+
+  <section class="p-sec p-answers" id="p-{{ ch.slug }}-answers">
+    <h2 class="p-sec-h"><span>Answers</span>{{ ch.title }} — answers &amp; marking notes</h2>
+    <ol class="p-ans-list">
+      {% for kind, items in ch.bank.items() %}{% for q in items %}
+      <li><span class="p-ans-no">{{ q.seq }}</span><div class="p-ans-body">{{ macros.q_answer(q) }}</div></li>
+      {% endfor %}{% endfor %}
+    </ol>
+  </section>
+</section>

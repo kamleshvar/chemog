@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/fraunces-latin-full-normal.woff2') }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/newsreader-latin-standard-normal.woff2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='katex/katex.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chemog.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="page-{{ page }}"{% block bodyattrs %}{% endblock %}>
+  <a class="skip" href="#main">Skip to content</a>
+  {% block topline %}{% endblock %}
+  {% block chrome %}{% set active = page %}{% include "partials/header.html" %}{% endblock %}
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  {% block footer %}{% include "partials/footer.html" %}{% endblock %}
+  <script src="{{ url_for('static', filename='katex/katex.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='katex/mhchem.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/chemog.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

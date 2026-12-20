@@ -1,0 +1,122 @@
+{% extends "print/base.html" %}
+{% import "macros.html" as macros %}
+{% block title %}chemog — the full book{% endblock %}
+{% block bodyclass %}print-book{% endblock %}
+{% block content %}
+
+<section class="p-cover">
+  <div class="p-cover-top">
+    <span>Class XII · Chemistry</span>
+    <span>{{ site.year }}</span>
+  </div>
+  <div class="p-cover-mid">
+    <p class="p-cover-title">chemog<span>.</span></p>
+    <p class="p-cover-sub">Ten chapters, read properly.</p>
+    <ol class="p-cover-list">
+      {% for ch in chapters %}<li><b>{{ '%02d'|format(ch.number) }}</b><span>{{ ch.title }}</span><i>{{ ch.marks }} marks</i></li>{% endfor %}
+    </ol>
+  </div>
+  <div class="p-cover-foot">
+    <p>Diagrams · worked examples · quick checks · practice with answers · formula sheet · three sample papers with marking schemes</p>
+    <p>Adapted from the KVS Bengaluru Region Class XII Chemistry study material (2024–25). Reworked and re-illustrated for chemog.</p>
+  </div>
+</section>
+
+<section class="p-page p-front">
+  <h2 class="p-front-h">How to use this book</h2>
+  <p class="prose">This is a reading book first. Each chapter opens with why the topic matters, then builds the idea section by section: the explanation, a figure that carries the idea, a worked example written the way you should write it in an answer sheet, and a couple of quick checks. The one-minute revision at the end is for the night before; the practice questions after it are for the weeks before.</p>
+  <p class="prose">The PDF and the website are generated from the same content. On the web the quick checks are clickable and your progress is saved in the browser; here they appear with their answers printed underneath so the book works on paper.</p>
+  <p class="prose">Every practice question is followed by answers and marking notes at the end of the chapter, and the three sample papers at the back have their marking schemes printed in full. The chapter questions are the same ones the papers are built from, so nothing in the papers is a surprise.</p>
+
+  <nav class="p-toc" aria-label="Contents">
+    <h2 class="p-front-h">Contents</h2>
+    <ol class="p-toc-list">
+      {% for ch in chapters %}
+      <li><a href="#ch-{{ ch.slug }}"><b>{{ '%02d'|format(ch.number) }}</b><span>{{ ch.title }}</span><i>{{ ch.marks }} marks</i></a></li>
+      {% endfor %}
+      <li class="p-toc-gap"><a href="#formula-sheet"><b>—</b><span>Formula sheet</span><i>{{ stats.formulas }} formulas</i></a></li>
+      {% for paper in papers %}
+      <li><a href="#paper-{{ paper.n }}"><b>SP</b><span>Sample Paper {{ paper.roman }}</span><i>{{ paper.marks }} marks</i></a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+</section>
+
+{% for ch in chapters %}
+<section class="p-page p-chapter-wrap" id="ch-{{ ch.slug }}">
+  {% include "print/_chapter_body.html" %}
+</section>
+{% endfor %}
+
+<section class="p-page p-formula-sheet" id="formula-sheet">
+  <header class="p-ch-head">
+    <p class="p-kicker">Appendix · chemog</p>
+    <h1><span class="p-num">F</span>Formula sheet</h1>
+    <p class="p-tagline">Every formula block from the ten chapters, in reading order.</p>
+  </header>
+  {% for group in sheet %}
+  <section class="p-fgroup" style="--accent: {{ group.accent }}">
+    <h2 class="p-sec-h"><span>{{ '%02d'|format(group.number) }}</span>{{ group.chapter }}</h2>
+    <div class="p-formula-grid">
+      {% for f in group.formulas %}
+      <div class="formula p-fcard">
+        <span class="formula-tag">{{ f.kicker }} · {{ f.sec }}</span>
+        <div class="formula-math" data-tex="{{ f.tex|e }}">{{ f.tex }}</div>
+        {% if f.note %}<p class="formula-note">{{ f.note|math }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</section>
+
+{% for paper in papers %}
+<section class="p-page p-paper" id="paper-{{ paper.n }}" style="--accent: {{ paper.accent }}">
+  <header class="p-ch-head">
+    <p class="p-kicker">Class XII · Chemistry (Theory) · chemog</p>
+    <h1><span class="p-num">{{ paper.roman }}</span>{{ paper.title }}</h1>
+    <p class="p-tagline">Maximum marks: {{ paper.marks }} · Time allowed: {{ paper.time }} · 33 questions</p>
+  </header>
+
+  <div class="p-paper-intro">
+    <div>
+      <p class="p-label">General instructions</p>
+      <ol class="p-instr">{% for line in paper.instructions %}<li>{{ line|math }}</li>{% endfor %}</ol>
+    </div>
+    <figure class="blueprint">
+      <figcaption class="p-label">Where the marks come from</figcaption>
+      <table><thead><tr><th>Chapter</th><th>Marks</th></tr></thead>
+        <tbody>{% for row in paper.blueprint %}<tr><td>{{ row.title }}</td><td>{{ row.marks }}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><td>Total</td><td>{{ paper.marks }}</td></tr></tfoot>
+      </table>
+    </figure>
+  </div>
+
+  {% for sec in paper.sections %}
+  <section class="p-paper-sec">
+    <h2 class="p-sec-h"><span>{{ sec.marks }} marks</span>{{ sec.name }}</h2>
+    <p class="p-paper-instr">{{ sec.instr }}</p>
+    {% for it in sec['items'] %}
+    <div class="p-q p-pq"><span class="p-q-no">{{ it.no }}</span><div class="p-q-main">{{ macros.q_body(it) }}<span class="p-marks">[{{ it.marks }}]</span></div></div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
+  <section class="p-sec p-answers p-paper-scheme">
+    <h2 class="p-sec-h"><span>Marking scheme</span>Sample Paper {{ paper.roman }} — answers &amp; value points</h2>
+    <ol class="p-ans-list">
+      {% for sec in paper.sections %}{% for it in sec['items'] %}
+      <li><span class="p-ans-no">{{ it.no }}</span><div class="p-ans-body">{{ macros.q_answer(it) }}</div></li>
+      {% endfor %}{% endfor %}
+    </ol>
+  </section>
+</section>
+{% endfor %}
+
+<section class="p-page p-back">
+  <p class="p-cover-title">chemog<span>.</span></p>
+  <p class="p-tagline">Class XII chemistry, written to be read.</p>
+  <p class="p-meta">Read online or as PDF · {{ site.year }}</p>
+</section>
+
+{% endblock %}

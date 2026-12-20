@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+{% block title %}Sample papers — chemog{% endblock %}
+{% block description %}Three full Class XII chemistry sample papers (70 marks, 3 hours) with marking schemes, built from the chemog practice bank.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="hero-kicker">Sample papers</p>
+    <h1 class="page-title">Three papers. <mark>Marking schemes included.</mark></h1>
+    <p class="hero-lede">Each paper follows the board pattern: 33 questions, 70 marks, three hours — sections A to E. Every question is one you have already met in the chapter banks, so nothing here is a surprise.</p>
+  </div>
+</section>
+
+<section class="papers-wrap">
+  <div class="wrap">
+    <nav class="paper-jump" aria-label="Papers on this page">
+      {% for paper in papers %}<a href="#paper-{{ paper.n }}"><b>Paper {{ paper.roman }}</b> {{ paper.marks }} marks · {{ paper.time }}</a>{% endfor %}
+    </nav>
+
+    {% for paper in papers %}
+    <article class="paper" id="paper-{{ paper.n }}" style="--accent: {{ paper.accent }}" data-scheme="off">
+      <header class="paper-head">
+        <div>
+          <p class="paper-kicker">Sample paper {{ paper.roman }}</p>
+          <h2>{{ paper.title }}</h2>
+          <p class="paper-sub">Chemistry (Theory) · Class XII · Maximum marks {{ paper.marks }} · Time allowed: {{ paper.time }}</p>
+        </div>
+        <button type="button" class="btn btn-ink btn-sm paper-toggle" aria-pressed="false" aria-label="Show marking scheme for paper {{ paper.roman }}">Show marking scheme</button>
+      </header>
+
+      <div class="paper-intro">
+        <div class="paper-instr">
+          <p class="mini-h">General instructions</p>
+          <ol>{% for line in paper.instructions %}<li>{{ line|math }}</li>{% endfor %}</ol>
+        </div>
+        <figure class="blueprint">
+          <figcaption class="mini-h">Where the marks come from</figcaption>
+          <table>
+            <thead><tr><th>Chapter</th><th>Marks</th></tr></thead>
+            <tbody>
+              {% for row in paper.blueprint %}<tr><td>{{ row.title }}</td><td>{{ row.marks }}</td></tr>{% endfor %}
+            </tbody>
+            <tfoot><tr><td>Total</td><td>{{ paper.marks }}</td></tr></tfoot>
+          </table>
+        </figure>
+      </div>
+
+      {% for sec in paper.sections %}
+      <section class="paper-sec">
+        <h3>{{ sec.name }} <span>{{ sec.marks }} marks</span></h3>
+        <p class="paper-sec-instr">{{ sec.instr }}</p>
+        {% for it in sec['items'] %}
+        <div class="pq">
+          <div class="pq-no">{{ it.no }}<span>{{ it.marks }}</span></div>
+          <div class="pq-main">
+            {{ macros.q_body(it) }}
+            <div class="pq-scheme"><span class="scheme-tag">Marking scheme</span>{{ macros.q_answer(it) }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
